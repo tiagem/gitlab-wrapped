@@ -52,7 +52,7 @@ function Shell({
   backdrop?: ReactNode;
 }) {
   return (
-    <div className="relative flex h-full flex-col overflow-hidden px-6 pb-8 pt-24">
+    <div className="relative flex h-full flex-col overflow-hidden px-6 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))] pt-24">
       {backdrop}
       <Stagger className="relative flex flex-1 flex-col">
         <Item className="label flex items-center gap-2 opacity-75">
@@ -78,7 +78,7 @@ function Intro({ data, avatarSrc }: SlideProps) {
   const first = data.user.name.split(" ")[0] || data.user.username;
   const digits = String(data.year).split("");
   return (
-    <div className="relative flex h-full flex-col overflow-hidden px-6 pb-10 pt-24">
+    <div className="relative flex h-full flex-col overflow-hidden px-6 pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1.25rem))] pt-24">
       <Shards />
       <Stagger className="relative flex flex-1 flex-col">
         <Item className="flex items-center gap-3">
@@ -515,11 +515,11 @@ function LinesOfCode({ data }: SlideProps) {
         {net >= 0 ? `And deleted ${fmt(code.deletions)}. Net: +${fmt(net)}.` : `And deleted even more. Net: ${fmt(net)}. Tidy.`}
       </Item>
 
-      <div className="my-auto overflow-hidden rounded-2xl bg-cream/[0.04] py-2 font-mono text-[0.7rem] ring-1 ring-cream/10">
+      <div className="my-auto overflow-hidden rounded-2xl bg-cream/[0.04] py-2 font-mono text-[0.7rem] ring-1 ring-cream/10 [@media(max-height:720px)]:my-4">
         {DIFF_ROWS.map((row, index) => (
           <motion.div
             key={index}
-            className="flex items-center gap-2 py-[3px] pr-3"
+            className={`flex items-center gap-2 py-[3px] pr-3 ${index >= 5 ? "[@media(max-height:720px)]:hidden" : ""}`}
             style={{ background: row.kind === "add" ? "rgba(47,216,160,0.13)" : row.kind === "del" ? "rgba(255,79,123,0.13)" : "transparent" }}
             initial={{ opacity: 0, x: -12 }}
             animate={{ opacity: 1, x: 0 }}
@@ -660,7 +660,7 @@ function Languages({ data }: SlideProps) {
 
 function Archetype({ data, ins }: SlideProps) {
   return (
-    <div className="relative flex h-full flex-col overflow-hidden px-6 pb-10 pt-24">
+    <div className="relative flex h-full flex-col overflow-hidden px-6 pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1.25rem))] pt-24">
       <motion.div
         aria-hidden
         className="absolute -left-24 top-24 h-80 w-80 rounded-full blur-3xl"

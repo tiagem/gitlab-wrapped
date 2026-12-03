@@ -2,7 +2,7 @@
 
 import { toPng } from "html-to-image";
 import { motion } from "motion/react";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { fmt, hourLabel, MONTHS } from "@/lib/insights";
 import DownloadIcon from "@/components/icons/download.svg";
 import LinkIcon from "@/components/icons/link.svg";
@@ -25,6 +25,19 @@ export function Summary({ data, ins }: SlideProps) {
   const [paperIndex, setPaperIndex] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
   const receiptRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(1);
+
+  useEffect(() => {
+    const slot = slotRef.current;
+    const receipt = receiptRef.current;
+    if (!slot || !receipt) return;
+    const measure = () => setFit(Math.min(1, (slot.clientHeight - 6) / receipt.offsetHeight));
+    const observer = new ResizeObserver(measure);
+    observer.observe(slot);
+    observer.observe(receipt);
+    return () => observer.disconnect();
+  }, []);
   const paper = PAPERS[paperIndex];
   const t = data.totals;
 
@@ -81,13 +94,17 @@ export function Summary({ data, ins }: SlideProps) {
   ];
 
   return (
-    <div className="relative flex h-full flex-col items-center px-5 pb-5 pt-[4.6rem]" data-no-nav>
+    <div
+      className="relative flex h-full flex-col items-center px-5 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] pt-[4.6rem]"
+      data-no-nav
+    >
       <Confetti count={70} delay={1.6} />
 
       <div className="relative w-full max-w-[330px] min-h-0 flex-1">
         <div aria-hidden className="absolute inset-x-[-8px] top-0 z-10 h-2.5 rounded-full bg-black shadow-[0_1px_0_rgba(255,255,255,0.08)]" />
-        <div className="h-full overflow-hidden pt-1">
+        <div ref={slotRef} className="h-full overflow-hidden pt-1">
           <motion.div initial={{ y: "-102%" }} animate={{ y: "0%" }} transition={{ duration: 1.6, ease: [0.45, 0, 0.2, 1], delay: 0.25 }}>
+            <div style={{ transform: `scale(${fit})`, transformOrigin: "top center" }}>
             <div ref={receiptRef} className="font-mono" style={{ color: paper.ink }}>
               <div className="px-5 pb-4 pt-5 transition-colors duration-300" style={{ background: paper.paper }}>
                 <div className="flex items-start justify-between">
@@ -131,11 +148,12 @@ export function Summary({ data, ins }: SlideProps) {
               </div>
               <Zigzag color={paper.paper} />
             </div>
+            </div>
           </motion.div>
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-2.5">
+      <div className="mt-3 flex items-center gap-1">
         {PAPERS.map((p, index) => (
           <button
             key={p.name}
@@ -143,7 +161,7 @@ export function Summary({ data, ins }: SlideProps) {
             aria-label={`${p.name} paper`}
             aria-pressed={index === paperIndex}
             onClick={() => setPaperIndex(index)}
-            className="grid h-9 w-9 place-items-center rounded-full transition-transform active:scale-90"
+            className="grid h-11 w-11 place-items-center rounded-full transition-transform active:scale-90"
           >
             <span
               className="h-6 w-6 rounded-[6px] transition-[box-shadow]"

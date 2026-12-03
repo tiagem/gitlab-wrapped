@@ -286,7 +286,8 @@ function Landing({
             <button type="button" onClick={() => onSubmit("demo")} className="label text-cream/60 transition-colors hover:text-cream">
               No GitLab handy? Play the sample story
             </button>
-            <p className="label mt-3 text-cream/35">Tap to skip · hold to pause · space to stop</p>
+            <p className="label mt-3 text-cream/35 pointer-fine:hidden">Tap or swipe · hold to pause · swipe down to close</p>
+            <p className="label mt-3 hidden text-cream/35 pointer-fine:block">Click or arrow keys · space to pause · esc to close</p>
           </Item>
         </Stagger>
 
@@ -332,7 +333,7 @@ function Field({
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
-        className="mt-1.5 h-11 w-full rounded-xl bg-ink/60 px-3.5 outline-none ring-1 ring-cream/15 placeholder:text-cream/25 focus:ring-2 focus:ring-tangerine"
+        className="mt-1.5 h-12 w-full rounded-xl bg-ink/60 px-3.5 text-base outline-none ring-1 ring-cream/15 placeholder:text-cream/25 focus:ring-2 focus:ring-tangerine"
       />
     </label>
   );
