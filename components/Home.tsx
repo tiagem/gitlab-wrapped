@@ -148,7 +148,7 @@ function Landing({
   onForget: () => void;
 }) {
   const [name, setName] = useState(initialUsername);
-  const [baseUrl, setBaseUrl] = useState("");
+  const [baseUrl, setBaseUrl] = useState("gitlab.com");
   const [token, setToken] = useState("");
   const [code, setCode] = useState("");
   const needsPersonal = !teamHost && !personal;
