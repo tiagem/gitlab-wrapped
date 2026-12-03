@@ -3,11 +3,12 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { loadWrapped, readPersonal, savePersonal, type Personal } from "@/lib/client";
+import { loadWrapped, readPersonal, readTeamCode, savePersonal, saveTeamCode, TeamCodeError, type Personal } from "@/lib/client";
 import { music } from "@/lib/music";
 import type { Progress, Wrapped } from "@/lib/types";
 import { EASE_OUT, Item, Stagger } from "./motion-bits";
-import { Mark, Story } from "./Story";
+import { MergeGlyph } from "./MergeGlyph";
+import { Story } from "./Story";
 
 type Load =
   | { state: "idle" }
@@ -20,7 +21,7 @@ function defaultYear() {
   return now.getMonth() === 0 && now.getDate() < 15 ? now.getFullYear() - 1 : now.getFullYear();
 }
 
-export function Home({ teamHost }: { teamHost: string | null }) {
+export function Home({ teamHost, codeRequired }: { teamHost: string | null; codeRequired: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const username = (params.get("u") ?? "").trim().replace(/^@/, "");
@@ -28,6 +29,7 @@ export function Home({ teamHost }: { teamHost: string | null }) {
   const [personal, setPersonal] = useState<Personal | null>(null);
   const [load, setLoad] = useState<Load>({ state: "idle" });
   const [attempt, setAttempt] = useState(0);
+  const [needsCode, setNeedsCode] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -42,7 +44,13 @@ export function Home({ teamHost }: { teamHost: string | null }) {
     }
     const isDemo = username.toLowerCase() === "demo";
     const stored = readPersonal();
+    const teamCode = readTeamCode();
     if (!teamHost && !isDemo && !stored) {
+      setLoad({ state: "idle" });
+      return;
+    }
+    if (teamHost && codeRequired && !isDemo && !teamCode) {
+      setNeedsCode(true);
       setLoad({ state: "idle" });
       return;
     }
@@ -53,6 +61,7 @@ export function Home({ teamHost }: { teamHost: string | null }) {
       year,
       teamMode: Boolean(teamHost),
       personal: stored,
+      teamCode,
       signal: controller.signal,
       onProgress: (progress) => {
         if (!controller.signal.aborted) setLoad({ state: "loading", progress });
@@ -62,10 +71,15 @@ export function Home({ teamHost }: { teamHost: string | null }) {
         if (!controller.signal.aborted) setLoad({ state: "ready", data });
       })
       .catch((error: Error) => {
-        if (error.name !== "AbortError") setLoad({ state: "error", message: error.message });
+        if (error.name === "AbortError") return;
+        if (error instanceof TeamCodeError) {
+          saveTeamCode(null);
+          setNeedsCode(true);
+        }
+        setLoad({ state: "error", message: error.message });
       });
     return () => controller.abort();
-  }, [username, year, teamHost, attempt]);
+  }, [username, year, teamHost, codeRequired, attempt]);
 
   const exit = () => router.push("/");
 
@@ -89,8 +103,13 @@ export function Home({ teamHost }: { teamHost: string | null }) {
             initialUsername={username}
             personal={personal}
             error={load.state === "error" ? load.message : null}
-            onSubmit={(name, nextPersonal) => {
+            needsCode={needsCode}
+            onSubmit={(name, nextPersonal, code) => {
               music.unlock();
+              if (code) {
+                saveTeamCode(code);
+                setNeedsCode(false);
+              }
               if (nextPersonal !== undefined) {
                 savePersonal(nextPersonal);
                 setPersonal(nextPersonal);
@@ -115,6 +134,7 @@ function Landing({
   initialUsername,
   personal,
   error,
+  needsCode,
   onSubmit,
   onForget,
 }: {
@@ -123,12 +143,14 @@ function Landing({
   initialUsername: string;
   personal: Personal | null;
   error: string | null;
-  onSubmit: (username: string, personal?: Personal | null) => void;
+  needsCode: boolean;
+  onSubmit: (username: string, personal?: Personal | null, code?: string) => void;
   onForget: () => void;
 }) {
   const [name, setName] = useState(initialUsername);
   const [baseUrl, setBaseUrl] = useState("");
   const [token, setToken] = useState("");
+  const [code, setCode] = useState("");
   const needsPersonal = !teamHost && !personal;
   const [editing, setEditing] = useState(false);
   const showPersonalFields = !teamHost && (needsPersonal || editing);
@@ -137,7 +159,10 @@ function Landing({
     event.preventDefault();
     const clean = name.trim().replace(/^@/, "");
     if (!clean) return;
-    if (showPersonalFields && clean.toLowerCase() !== "demo") {
+    if (needsCode && clean.toLowerCase() !== "demo") {
+      if (!code.trim()) return;
+      onSubmit(clean, undefined, code.trim());
+    } else if (showPersonalFields && clean.toLowerCase() !== "demo") {
       if (!baseUrl.trim() || !token.trim()) return;
       onSubmit(clean, { baseUrl: baseUrl.trim(), token: token.trim() });
     } else {
@@ -154,24 +179,22 @@ function Landing({
     >
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Mark color="#ff6a2b" size={20} />
-          <span className="label">GitLab Wrapped</span>
+          <MergeGlyph color="#ff6a2b" size={20} />
+          <span className="text-lg font-extrabold tracking-[-0.03em]">Merged.</span>
         </div>
         <span className="label opacity-60">{teamHost ?? "Your GitLab"}</span>
       </header>
 
       <div className="grid flex-1 items-center gap-12 py-10 lg:grid-cols-[1.1fr_0.9fr]">
         <Stagger>
-          <Item className="label text-tangerine">{year} edition</Item>
+          <Item className="label text-tangerine">A year in review for GitLab</Item>
           <Item className="mt-4 text-[clamp(3rem,9vw,6.4rem)] font-extrabold leading-[0.92] tracking-[-0.035em]">
-            Your year
+            Your {year},
             <br />
-            on GitLab,
-            <br />
-            <span className="text-tangerine">wrapped.</span>
+            <span className="text-tangerine">merged.</span>
           </Item>
           <Item className="mt-6 max-w-md text-pretty text-lg text-cream/70">
-            Type your username. We replay your {year} as a story: commits, merge requests, reviews, streaks and languages. Then you get a card to share with the team.
+            Every push, review and late-night merge request from {year}, played back in a dozen slides with its own soundtrack. At the end you get a receipt to post in the team chat.
           </Item>
 
           <Item>
@@ -193,9 +216,26 @@ function Landing({
                   type="submit"
                   className="h-11 shrink-0 rounded-full bg-tangerine px-5 font-bold text-ink transition-transform active:scale-[0.97]"
                 >
-                  Unwrap {year} →
+                  Play my year
                 </button>
               </label>
+
+              <AnimatePresence initial={false}>
+                {needsCode ? (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.3, ease: EASE_OUT }}
+                    className="overflow-hidden"
+                  >
+                    <div className="space-y-3 rounded-3xl bg-cream/[0.05] p-4 ring-1 ring-cream/10">
+                      <Field label="Team code" value={code} onChange={setCode} placeholder="Ask in the team chat" secret />
+                      <p className="text-sm text-cream/55">Only needed once on this browser.</p>
+                    </div>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
 
               <AnimatePresence initial={false}>
                 {showPersonalFields ? (
@@ -244,7 +284,7 @@ function Landing({
 
           <Item className="mt-6">
             <button type="button" onClick={() => onSubmit("demo")} className="label text-cream/60 transition-colors hover:text-cream">
-              Watch a demo →
+              No GitLab handy? Play the sample story
             </button>
           </Item>
         </Stagger>
@@ -264,7 +304,7 @@ function Landing({
             The code is public on GitHub ↗
           </a>
         </span>
-        <span>Tap, hold to pause, swipe through.</span>
+        <span>Tap to skip · hold to pause · space to stop</span>
       </footer>
     </motion.div>
   );

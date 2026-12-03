@@ -7,6 +7,7 @@ import { music } from "@/lib/music";
 import type { Wrapped } from "@/lib/types";
 import { EASE_OUT } from "./motion-bits";
 import { buildSlides } from "./slides";
+import { MergeGlyph } from "./MergeGlyph";
 import { Summary } from "./Summary";
 
 const HOLD_MS = 180;
@@ -165,8 +166,8 @@ export function Story({ data, avatarSrc, onExit }: { data: Wrapped; avatarSrc: s
           </div>
           <div className="mt-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Mark color={theme.fg} />
-              <span className="label">GitLab Wrapped</span>
+              <MergeGlyph color={theme.fg} size={16} />
+              <span className="label">Merged · {data.year}</span>
             </div>
             <div className="flex items-center gap-1">
               <IconButton label={musicOn ? "Turn music off" : "Turn music on"} onClick={() => music.toggle()}>
@@ -281,13 +282,5 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
         {children}
       </svg>
     </button>
-  );
-}
-
-export function Mark({ color, size = 16 }: { color: string; size?: number }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden>
-      <path d="M3 4h7l2 6 2-6h7l-9 16z" fill={color} />
-    </svg>
   );
 }

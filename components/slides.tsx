@@ -258,28 +258,31 @@ function Months({ data, ins }: SlideProps) {
   const lived = data.months.slice(0, currentMonth + 1);
   const quiet = lived.length > 2 ? lived.indexOf(Math.min(...lived)) : -1;
   return (
-    <Shell kicker="Peak season">
-      <Headline>{`${MONTHS[ins.bestMonth]} was your loudest month.`}</Headline>
+    <Shell kicker="Month by month">
+      <Headline>{`${MONTHS[ins.bestMonth]} hit different.`}</Headline>
       <Item className="mt-2 text-lg opacity-75">
         {fmt(data.months[ins.bestMonth])} contributions
         {data.commitMonths[ins.bestMonth] ? `, ${fmt(data.commitMonths[ins.bestMonth])} commits` : ""}.
       </Item>
-      <div className="mt-auto flex h-[42%] items-end gap-[6px]">
-        {data.months.map((value, index) => (
-          <div key={index} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-            <motion.div
-              className="w-full origin-bottom rounded-t-[6px]"
-              style={{
-                height: `${Math.max(3, (value / max) * 100)}%`,
-                background: index === ins.bestMonth ? C.tangerine : "rgba(17,13,26,0.85)",
-              }}
-              initial={{ scaleY: 0 }}
-              animate={{ scaleY: 1 }}
-              transition={{ type: "spring", bounce: 0.25, duration: 0.9, delay: 0.5 + index * 0.05 }}
-            />
-            <span className="label text-[0.58rem] tracking-normal">{MONTHS_SHORT[index][0]}</span>
-          </div>
-        ))}
+      <div className="mt-auto grid grid-cols-4 gap-2">
+        {data.months.map((value, index) => {
+          const best = index === ins.bestMonth;
+          const scale = value ? 0.18 + 0.82 * Math.sqrt(value / max) : 0.08;
+          return (
+            <div key={index}>
+              <div className="relative aspect-square rounded-[10px] bg-ink/[0.07]">
+                <motion.div
+                  className="absolute inset-0 m-auto rounded-[8px]"
+                  style={{ width: `${scale * 100}%`, height: `${scale * 100}%`, background: best ? C.tangerine : C.ink }}
+                  initial={{ scale: 0, rotate: -45 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: "spring", bounce: 0.35, duration: 0.8, delay: 0.5 + index * 0.06 }}
+                />
+              </div>
+              <div className={`mt-1 font-mono text-[0.6rem] uppercase ${best ? "font-bold" : "opacity-70"}`}>{MONTHS_SHORT[index]}</div>
+            </div>
+          );
+        })}
       </div>
       {quiet >= 0 && quiet !== ins.bestMonth ? (
         <Item className="mt-6 border-t border-current/20 pt-4 text-[1.05rem]">

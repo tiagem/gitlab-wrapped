@@ -9,11 +9,30 @@ type LoadOptions = {
   year: number;
   teamMode: boolean;
   personal: Personal | null;
+  teamCode: string | null;
   onProgress: (progress: Progress) => void;
   signal: AbortSignal;
 };
 
 const PERSONAL_KEY = "gitlab-wrapped:personal";
+const CODE_KEY = "gitlab-wrapped:team-code";
+
+export class TeamCodeError extends Error {}
+
+export function readTeamCode(): string | null {
+  try {
+    return localStorage.getItem(CODE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function saveTeamCode(value: string | null) {
+  try {
+    if (value) localStorage.setItem(CODE_KEY, value);
+    else localStorage.removeItem(CODE_KEY);
+  } catch {}
+}
 
 export function readPersonal(): Personal | null {
   try {
@@ -59,10 +78,11 @@ export async function loadWrapped(options: LoadOptions): Promise<Wrapped> {
 
   const response = await fetch(
     `/api/wrapped?u=${encodeURIComponent(username)}&year=${year}&tz=${encodeURIComponent(timeZone)}`,
-    { signal },
+    { signal, headers: options.teamCode ? { "x-team-code": options.teamCode } : {} },
   );
   if (!response.ok) {
     const body = await response.json().catch(() => null);
+    if (body?.code === "team_code") throw new TeamCodeError(body.error);
     throw new Error(body?.error ?? `The server answered ${response.status}.`);
   }
   if (!response.body) throw new Error("No response from the server.");

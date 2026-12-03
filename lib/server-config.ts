@@ -5,5 +5,5 @@ export function teamConfig() {
   const token = process.env.GITLAB_TOKEN || null;
   if (!raw) return null;
   const baseUrl = normalizeBaseUrl(raw);
-  return { baseUrl, token, host: new URL(baseUrl).host };
+  return { baseUrl, token, host: new URL(baseUrl).host, accessCode: process.env.ACCESS_CODE || null };
 }

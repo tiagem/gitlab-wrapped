@@ -12,6 +12,9 @@ export async function GET(request: Request) {
   if (!config) {
     return Response.json({ error: "Team mode isn't set up on this deployment." }, { status: 501 });
   }
+  if (config.accessCode && request.headers.get("x-team-code")?.trim() !== config.accessCode) {
+    return Response.json({ error: "That team code isn't right.", code: "team_code" }, { status: 401 });
+  }
   const url = new URL(request.url);
   const username = (url.searchParams.get("u") ?? "").trim().replace(/^@/, "").toLowerCase();
   const year = Number(url.searchParams.get("year")) || new Date().getUTCFullYear();

@@ -2,87 +2,36 @@
 
 import { toPng } from "html-to-image";
 import { motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { fmt, hourLabel, MONTHS } from "@/lib/insights";
 import { Confetti } from "./fx";
-import { EASE_OUT } from "./motion-bits";
-import { Avatar, type SlideProps } from "./slides";
+import { MergeGlyph } from "./MergeGlyph";
+import type { SlideProps } from "./slides";
 
-type Tile = { bg: string; fg: string };
-type Palette = { name: string; bg: string; fg: string; tiles: [Tile, Tile, Tile, Tile, Tile]; heat: string };
+type Paper = { name: string; paper: string; ink: string };
 
-const PALETTES: Palette[] = [
-  {
-    name: "Ember",
-    bg: "#ff6a2b",
-    fg: "#110d1a",
-    heat: "#110d1a",
-    tiles: [
-      { bg: "#110d1a", fg: "#fff4e6" },
-      { bg: "#fff4e6", fg: "#110d1a" },
-      { bg: "#ffd84d", fg: "#110d1a" },
-      { bg: "#6b4eff", fg: "#fff4e6" },
-      { bg: "#ff4f7b", fg: "#110d1a" },
-    ],
-  },
-  {
-    name: "Night",
-    bg: "#110d1a",
-    fg: "#fff4e6",
-    heat: "#2fd8a0",
-    tiles: [
-      { bg: "#ff6a2b", fg: "#110d1a" },
-      { bg: "#1d1630", fg: "#fff4e6" },
-      { bg: "#2fd8a0", fg: "#110d1a" },
-      { bg: "#cbb8ff", fg: "#110d1a" },
-      { bg: "#2a1b5e", fg: "#fff4e6" },
-    ],
-  },
-  {
-    name: "Violet",
-    bg: "#6b4eff",
-    fg: "#fff4e6",
-    heat: "#ffd84d",
-    tiles: [
-      { bg: "#ffd84d", fg: "#110d1a" },
-      { bg: "#2a1b5e", fg: "#fff4e6" },
-      { bg: "#fff4e6", fg: "#110d1a" },
-      { bg: "#ff4f7b", fg: "#110d1a" },
-      { bg: "#110d1a", fg: "#fff4e6" },
-    ],
-  },
-  {
-    name: "Paper",
-    bg: "#fff4e6",
-    fg: "#110d1a",
-    heat: "#ff6a2b",
-    tiles: [
-      { bg: "#110d1a", fg: "#fff4e6" },
-      { bg: "#ff6a2b", fg: "#110d1a" },
-      { bg: "#cbb8ff", fg: "#110d1a" },
-      { bg: "#2fd8a0", fg: "#110d1a" },
-      { bg: "#ffd84d", fg: "#110d1a" },
-    ],
-  },
+const PAPERS: Paper[] = [
+  { name: "Receipt", paper: "#fff4e6", ink: "#110d1a" },
+  { name: "Tangerine", paper: "#ff6a2b", ink: "#110d1a" },
+  { name: "Violet", paper: "#6b4eff", ink: "#fff4e6" },
+  { name: "Mint", paper: "#2fd8a0", ink: "#110d1a" },
 ];
 
-const PIXEL =
-  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-export function Summary({ data, ins, avatarSrc }: SlideProps) {
-  const [paletteIndex, setPaletteIndex] = useState(0);
+export function Summary({ data, ins }: SlideProps) {
+  const [paperIndex, setPaperIndex] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const palette = PALETTES[paletteIndex];
+  const receiptRef = useRef<HTMLDivElement>(null);
+  const paper = PAPERS[paperIndex];
   const t = data.totals;
-  const [a, b, c, d, e] = palette.tiles;
 
   async function saveImage() {
-    if (!cardRef.current) return;
-    setStatus("Rendering…");
+    if (!receiptRef.current) return;
+    setStatus("Printing…");
     try {
-      const url = await toPng(cardRef.current, { pixelRatio: 3, cacheBust: true, imagePlaceholder: PIXEL });
-      const name = `gitlab-wrapped-${data.year}-${data.user.username}.png`;
+      const url = await toPng(receiptRef.current, { pixelRatio: 3, cacheBust: true, imagePlaceholder: PIXEL });
+      const name = `merged-${data.year}-${data.user.username}.png`;
       const blob = await (await fetch(url)).blob();
       const file = new File([blob], name, { type: "image/png" });
       if (navigator.canShare?.({ files: [file] }) && matchMedia("(pointer: coarse)").matches) {
@@ -95,7 +44,7 @@ export function Summary({ data, ins, avatarSrc }: SlideProps) {
       }
       setStatus("Saved");
     } catch (error) {
-      setStatus((error as Error).name === "AbortError" ? null : "Couldn't render the image");
+      setStatus((error as Error).name === "AbortError" ? null : "Couldn't save the image");
     }
     setTimeout(() => setStatus(null), 2200);
   }
@@ -111,116 +60,104 @@ export function Summary({ data, ins, avatarSrc }: SlideProps) {
     setTimeout(() => setStatus(null), 2200);
   }
 
+  const rows: [string, string][] = [
+    ["Contributions", fmt(t.contributions)],
+    ["Commits pushed", fmt(t.commits)],
+    ["MRs opened", fmt(t.mrsOpened)],
+    ["MRs merged", fmt(t.mrsMerged)],
+    ["Approvals", fmt(t.mrsApproved)],
+    ["Comments", fmt(t.comments)],
+    ["Active days", fmt(data.activeDays)],
+    ["Longest streak", `${data.longestStreak.length} d`],
+  ];
+  const facts: [string, string][] = [
+    ["Best month", MONTHS[ins.bestMonth]],
+    ["Peak hour", hourLabel(ins.peakHour)],
+    ["Top language", data.languages[0]?.name ?? "n/a"],
+    ["Top project", data.projects[0]?.name ?? "n/a"],
+  ];
+
   return (
-    <div className="relative flex h-full flex-col items-center px-4 pb-5 pt-[4.5rem]" data-no-nav>
-      <Confetti count={80} delay={0.5} />
-      <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.7, ease: EASE_OUT }}
-        className="w-full max-w-[360px] min-h-0 flex-1"
-      >
-        <div
-          ref={cardRef}
-          className="flex h-full max-h-[560px] flex-col gap-2 rounded-[22px] p-3 transition-colors duration-300"
-          style={{ background: palette.bg, color: palette.fg }}
-        >
-          <div className="flex items-center gap-3 px-1 pt-1">
-            <Avatar src={avatarSrc} name={data.user.name} size={40} background={a.bg} color={a.fg} />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-[1.35rem] font-extrabold leading-none tracking-[-0.03em]">My {data.year} on GitLab</div>
-              <div className="mt-1 truncate font-mono text-[0.7rem] opacity-70">@{data.user.username}</div>
-            </div>
-          </div>
+    <div className="relative flex h-full flex-col items-center px-5 pb-5 pt-[4.6rem]" data-no-nav>
+      <Confetti count={70} delay={1.6} />
 
-          <div className="grid flex-1 grid-cols-3 grid-rows-[1.25fr_1fr_1fr] gap-2">
-            <Cell tile={a} className="col-span-2" label="Contributions">
-              <div className="display-tight text-[3.1rem] font-extrabold">{fmt(t.contributions)}</div>
-            </Cell>
-            <Cell tile={b} label="Streak">
-              <div className="display-tight text-[2.4rem] font-extrabold">{data.longestStreak.length}</div>
-              <div className="text-[0.7rem] font-semibold">days</div>
-            </Cell>
-            <Cell tile={c} label="Commits">
-              <Big value={fmt(t.commits)} />
-            </Cell>
-            <Cell tile={d} label="MRs merged">
-              <Big value={fmt(t.mrsMerged)} />
-            </Cell>
-            <Cell tile={e} label="Reviews">
-              <Big value={fmt(t.mrsApproved + t.comments)} />
-            </Cell>
-            <Cell tile={b} label="Best month">
-              <Big value={MONTHS[ins.bestMonth].slice(0, 3)} />
-            </Cell>
-            <Cell tile={c} label="Peak hour">
-              <Big value={hourLabel(ins.peakHour).slice(0, 2) + "h"} />
-            </Cell>
-            <Cell tile={a} label="Top language">
-              <div
-                className="truncate font-extrabold leading-tight tracking-[-0.02em]"
-                style={{ fontSize: (data.languages[0]?.name.length ?? 0) > 8 ? "0.92rem" : "1.3rem" }}
-              >
-                {data.languages[0]?.name ?? "—"}
+      <div className="relative w-full max-w-[330px] min-h-0 flex-1">
+        <div aria-hidden className="absolute inset-x-[-8px] top-0 z-10 h-2.5 rounded-full bg-black shadow-[0_1px_0_rgba(255,255,255,0.08)]" />
+        <div className="h-full overflow-hidden pt-1">
+          <motion.div initial={{ y: "-102%" }} animate={{ y: "0%" }} transition={{ duration: 1.6, ease: [0.45, 0, 0.2, 1], delay: 0.25 }}>
+            <div ref={receiptRef} className="font-mono" style={{ color: paper.ink }}>
+              <div className="px-5 pb-4 pt-5 transition-colors duration-300" style={{ background: paper.paper }}>
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="font-display text-[1.7rem] font-extrabold leading-none tracking-[-0.04em]">Merged.</div>
+                    <div className="mt-1 text-[0.6rem] uppercase tracking-[0.16em] opacity-70">Year receipt · {data.year}</div>
+                  </div>
+                  <MergeGlyph color={paper.ink} size={30} />
+                </div>
+                <div className="mt-3 truncate text-[0.66rem] opacity-80">
+                  @{data.user.username} · {data.host}
+                </div>
+
+                <Rule />
+                <div className="space-y-[3px] text-[0.68rem]">
+                  {rows.map(([label, value]) => (
+                    <Line key={label} label={label} value={value} />
+                  ))}
+                </div>
+                <Rule />
+                <div className="space-y-[3px] text-[0.68rem]">
+                  {facts.map(([label, value]) => (
+                    <Line key={label} label={label} value={value} />
+                  ))}
+                </div>
+                <Rule double />
+
+                <div className="flex items-end justify-between">
+                  <span className="text-[0.7rem] font-bold uppercase tracking-[0.1em]">Total</span>
+                  <span className="font-display text-[2.3rem] font-extrabold leading-none tracking-[-0.04em] tabular">{fmt(t.contributions)}</span>
+                </div>
+                <div
+                  className="mt-2 truncate rounded-[3px] px-2 py-1.5 text-center text-[0.66rem] font-bold uppercase tracking-[0.08em] transition-colors duration-300"
+                  style={{ background: paper.ink, color: paper.paper }}
+                >
+                  The {ins.clock.name} {ins.role.name}
+                </div>
+
+                <Barcode days={data.days} year={data.year} color={paper.ink} />
+                <div className="mt-2 text-center text-[0.56rem] uppercase tracking-[0.22em] opacity-70">Thanks for shipping</div>
               </div>
-            </Cell>
-          </div>
-
-          <div className="rounded-[14px] px-3 py-2.5" style={{ background: d.bg, color: d.fg }}>
-            <div className="text-[0.55rem] font-mono uppercase tracking-[0.14em] opacity-70">Archetype · {ins.level.name}</div>
-            <div className="truncate text-[1.15rem] font-extrabold tracking-[-0.02em]">
-              The {ins.clock.name} {ins.role.name}
+              <Zigzag color={paper.paper} />
             </div>
-          </div>
-
-          <HeatStrip days={data.days} year={data.year} color={palette.heat} />
-
-          <div className="flex justify-between px-1 pb-0.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] opacity-70">
-            <span>{data.host}</span>
-            <span>GitLab Wrapped</span>
-          </div>
+          </motion.div>
         </div>
-      </motion.div>
+      </div>
 
       <div className="mt-4 flex items-center gap-2.5">
-        {PALETTES.map((p, index) => (
+        {PAPERS.map((p, index) => (
           <button
             key={p.name}
             type="button"
-            aria-label={`${p.name} colors`}
-            aria-pressed={index === paletteIndex}
-            onClick={() => setPaletteIndex(index)}
+            aria-label={`${p.name} paper`}
+            aria-pressed={index === paperIndex}
+            onClick={() => setPaperIndex(index)}
             className="grid h-9 w-9 place-items-center rounded-full transition-transform active:scale-90"
           >
             <span
-              className="h-6 w-6 rounded-full transition-[box-shadow]"
+              className="h-6 w-6 rounded-[6px] transition-[box-shadow]"
               style={{
-                background: p.bg,
-                boxShadow:
-                  index === paletteIndex
-                    ? "0 0 0 2px #0b0812, 0 0 0 4px #fff4e6"
-                    : "inset 0 0 0 1px rgb(255 244 230 / 0.25)",
+                background: p.paper,
+                boxShadow: index === paperIndex ? "0 0 0 2px #0b0812, 0 0 0 4px #fff4e6" : "inset 0 0 0 1px rgb(255 244 230 / 0.25)",
               }}
             />
           </button>
         ))}
       </div>
 
-      <div className="mt-3 grid w-full max-w-[360px] grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={saveImage}
-          className="h-12 rounded-full bg-tangerine font-bold text-ink transition-transform active:scale-[0.97]"
-        >
-          Save image
-        </button>
-        <button
-          type="button"
-          onClick={copyLink}
-          className="h-12 rounded-full border border-cream/30 font-bold transition-transform active:scale-[0.97]"
-        >
-          Copy link
-        </button>
+      <div className="mt-3 grid w-full max-w-[330px] grid-cols-2 gap-2">
+        <ActionButton primary onClick={saveImage}>
+          Save receipt
+        </ActionButton>
+        <ActionButton onClick={copyLink}>Copy link</ActionButton>
       </div>
       <div className="label mt-3 h-4 text-center opacity-70" aria-live="polite">
         {status}
@@ -229,20 +166,49 @@ export function Summary({ data, ins, avatarSrc }: SlideProps) {
   );
 }
 
-function Cell({ tile, label, className = "", children }: { tile: Tile; label: string; className?: string; children: React.ReactNode }) {
+function ActionButton({ children, onClick, primary }: { children: ReactNode; onClick: () => void; primary?: boolean }) {
   return (
-    <div className={`flex min-w-0 flex-col justify-between rounded-[14px] p-2.5 ${className}`} style={{ background: tile.bg, color: tile.fg }}>
-      <div className="truncate font-mono text-[0.55rem] uppercase tracking-[0.12em] opacity-70">{label}</div>
-      <div className="min-w-0">{children}</div>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`h-12 rounded-[12px] font-mono text-[0.74rem] font-bold uppercase tracking-[0.12em] transition-transform active:scale-[0.97] ${
+        primary ? "bg-cream text-ink" : "border border-cream/30 text-cream"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Line({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline gap-1.5 uppercase">
+      <span className="shrink-0">{label}</span>
+      <span className="min-w-2 flex-1 -translate-y-[3px] border-b border-dotted border-current opacity-40" />
+      <span className="max-w-[48%] truncate font-bold tabular">{value}</span>
     </div>
   );
 }
 
-function Big({ value }: { value: string }) {
-  return <div className="truncate text-[1.45rem] font-extrabold leading-none tracking-[-0.03em] tabular">{value}</div>;
+function Rule({ double }: { double?: boolean }) {
+  return <div className={`my-3 border-current opacity-50 ${double ? "h-[5px] border-y" : "border-t border-dashed"}`} />;
 }
 
-function HeatStrip({ days, year, color }: { days: Record<string, number>; year: number; color: string }) {
+function Zigzag({ color }: { color: string }) {
+  return (
+    <div
+      aria-hidden
+      className="h-2.5"
+      style={{
+        backgroundImage: `linear-gradient(135deg, ${color} 50%, transparent 50%), linear-gradient(225deg, ${color} 50%, transparent 50%)`,
+        backgroundSize: "12px 12px",
+        backgroundRepeat: "repeat-x",
+      }}
+    />
+  );
+}
+
+function Barcode({ days, year, color }: { days: Record<string, number>; year: number; color: string }) {
   const weeks: number[] = [];
   const start = Date.UTC(year, 0, 1);
   for (let t = start; new Date(t).getUTCFullYear() === year; t += 86_400_000) {
@@ -252,13 +218,9 @@ function HeatStrip({ days, year, color }: { days: Record<string, number>; year: 
   }
   const max = Math.max(1, ...weeks);
   return (
-    <div className="flex h-7 items-end gap-[2px] px-1">
+    <div className="mt-4 flex h-11 items-stretch justify-between" role="img" aria-label="Weekly activity as a barcode">
       {weeks.map((value, index) => (
-        <div
-          key={index}
-          className="flex-1 rounded-[1px]"
-          style={{ height: `${Math.max(8, (value / max) * 100)}%`, background: color, opacity: value ? 0.35 + 0.65 * (value / max) : 0.15 }}
-        />
+        <div key={index} style={{ width: value ? 1 + Math.round((value / max) * 3) : 1, background: color, opacity: value ? 1 : 0.25 }} />
       ))}
     </div>
   );

@@ -14,8 +14,8 @@ const mono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GitLab Wrapped",
-  description: "Your year on GitLab, replayed as a story: commits, merge requests, reviews, streaks and languages.",
+  title: "Merged · your year on GitLab",
+  description: "Your year on GitLab played back as a story: pushes, merge requests, reviews, streaks and languages, with a receipt to share.",
 };
 
 export const viewport: Viewport = {
