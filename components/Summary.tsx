@@ -4,6 +4,8 @@ import { toPng } from "html-to-image";
 import { motion } from "motion/react";
 import { useRef, useState, type ReactNode } from "react";
 import { fmt, hourLabel, MONTHS } from "@/lib/insights";
+import DownloadIcon from "@/components/icons/download.svg";
+import LinkIcon from "@/components/icons/link.svg";
 import { Confetti } from "./fx";
 import { MergeGlyph } from "./MergeGlyph";
 import type { SlideProps } from "./slides";
@@ -156,9 +158,13 @@ export function Summary({ data, ins }: SlideProps) {
 
       <div className="mt-3 grid w-full max-w-[330px] grid-cols-2 gap-2">
         <ActionButton primary onClick={saveImage}>
+          <DownloadIcon className="size-4" aria-hidden />
           Save receipt
         </ActionButton>
-        <ActionButton onClick={copyLink}>Copy link</ActionButton>
+        <ActionButton onClick={copyLink}>
+          <LinkIcon className="size-4" aria-hidden />
+          Copy link
+        </ActionButton>
       </div>
       <div className="label mt-3 h-4 text-center opacity-70" aria-live="polite">
         {status}
@@ -172,7 +178,7 @@ function ActionButton({ children, onClick, primary }: { children: ReactNode; onC
     <button
       type="button"
       onClick={onClick}
-      className={`h-12 rounded-[12px] font-mono text-[0.74rem] font-bold uppercase tracking-[0.12em] transition-transform active:scale-[0.97] ${
+      className={`flex h-12 items-center justify-center gap-2 rounded-[12px] font-mono text-[0.74rem] font-bold uppercase tracking-[0.12em] transition-transform active:scale-[0.97] ${
         primary ? "bg-cream text-ink" : "border border-cream/30 text-cream"
       }`}
     >

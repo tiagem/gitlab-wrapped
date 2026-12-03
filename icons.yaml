@@ -1,0 +1,19 @@
+product: Merged, a story-style year in review for a team's GitLab activity
+personality: [bold, playful, warm]
+sizes: [16, 20]
+dir: components/icons
+avoid: [letters or numbers inside icons, the GitLab or GitHub logos]
+
+dna:
+  style: outline
+  stroke: 2.5          # matches the extrabold display type and pill buttons
+  grid: 24
+  padding: 1
+  keylines: { circle: 19.5, square: 17.5, portrait: [15.5, 19.5], landscape: [19.5, 15.5] }  # preset keylines minus the extra half-stroke, to keep the padding
+  corners: { family: squircle, radius: { large: 4, small: 2 }, largeThreshold: 8 }
+  caps: round
+  joins: round
+  angles: [0, 45, 90]
+  detail: low
+  minGap: 2
+  badge: { position: bottom-right, size: 8, gap: 2 }

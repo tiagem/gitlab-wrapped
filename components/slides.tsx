@@ -1,7 +1,19 @@
 "use client";
 
 import { motion } from "motion/react";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType, ReactNode, SVGProps } from "react";
+import CalendarIcon from "@/components/icons/calendar.svg";
+import ChatIcon from "@/components/icons/chat.svg";
+import ClockIcon from "@/components/icons/clock.svg";
+import CodeIcon from "@/components/icons/code.svg";
+import FlameIcon from "@/components/icons/flame.svg";
+import FolderIcon from "@/components/icons/folder.svg";
+import GitCommitIcon from "@/components/icons/git-commit.svg";
+import GitMergeIcon from "@/components/icons/git-merge.svg";
+import GridIcon from "@/components/icons/grid.svg";
+import PlusMinusIcon from "@/components/icons/plus-minus.svg";
+import SparkleIcon from "@/components/icons/sparkle.svg";
+import TrophyIcon from "@/components/icons/trophy.svg";
 import { duration, fmt, hourLabel, insights, MONTHS, MONTHS_SHORT, shortDate, WEEKDAYS } from "@/lib/insights";
 import type { Wrapped } from "@/lib/types";
 import { Confetti, Marquee, Slam, Words } from "./fx";
@@ -24,12 +36,29 @@ const C = {
   pink: "#ff4f7b",
 };
 
-function Shell({ kicker, children, footer, backdrop }: { kicker: string; children: ReactNode; footer?: ReactNode; backdrop?: ReactNode }) {
+type Icon = ComponentType<SVGProps<SVGSVGElement>>;
+
+function Shell({
+  kicker,
+  icon: KickerIcon,
+  children,
+  footer,
+  backdrop,
+}: {
+  kicker: string;
+  icon: Icon;
+  children: ReactNode;
+  footer?: ReactNode;
+  backdrop?: ReactNode;
+}) {
   return (
     <div className="relative flex h-full flex-col overflow-hidden px-6 pb-8 pt-24">
       {backdrop}
       <Stagger className="relative flex flex-1 flex-col">
-        <Item className="label opacity-70">{kicker}</Item>
+        <Item className="label flex items-center gap-2 opacity-75">
+          <KickerIcon className="size-4 shrink-0" aria-hidden />
+          {kicker}
+        </Item>
         {children}
       </Stagger>
       {footer}
@@ -150,7 +179,7 @@ export function Avatar({ src, name, size, background = C.tangerine, color = C.in
 function BigNumber({ data }: SlideProps) {
   const t = data.totals;
   return (
-    <Shell kicker="The big number" backdrop={<Marquee text="git commit · git push ·" />}>
+    <Shell kicker="The big number" icon={TrophyIcon} backdrop={<Marquee text="git commit · git push ·" />}>
       <Headline>You showed up. A lot.</Headline>
       <Item className="mt-auto">
         <Slam className="display-tight font-extrabold" delay={0.6}>
@@ -193,7 +222,7 @@ function Calendar({ data }: SlideProps) {
   const max = Math.max(1, ...cells.map((c) => c.count));
   const weeks = Math.ceil(cells.length / 7);
   return (
-    <Shell kicker="Consistency">
+    <Shell kicker="Consistency" icon={CalendarIcon}>
       <Headline>
         Active on <CountUp value={data.activeDays} duration={1.2} /> days this year.
       </Headline>
@@ -221,7 +250,10 @@ function Calendar({ data }: SlideProps) {
         </div>
       </Item>
       <Item>
-        <div className="label opacity-70">Longest streak</div>
+        <div className="label flex items-center gap-2 opacity-75">
+          <FlameIcon className="size-4 shrink-0" aria-hidden />
+          Longest streak
+        </div>
         <Slam className="display-tight mt-2 text-[5.5rem] font-extrabold" delay={1.1}>
           <CountUp value={data.longestStreak.length} delay={1.2} />
           <span className="ml-2 text-3xl font-semibold tracking-normal">days</span>
@@ -258,7 +290,7 @@ function Months({ data, ins }: SlideProps) {
   const lived = data.months.slice(0, currentMonth + 1);
   const quiet = lived.length > 2 ? lived.indexOf(Math.min(...lived)) : -1;
   return (
-    <Shell kicker="Month by month">
+    <Shell kicker="Month by month" icon={GridIcon}>
       <Headline>{`${MONTHS[ins.bestMonth]} hit different.`}</Headline>
       <Item className="mt-2 text-lg opacity-75">
         {fmt(data.months[ins.bestMonth])} contributions
@@ -296,7 +328,7 @@ function Months({ data, ins }: SlideProps) {
 function Rhythm({ data, ins }: SlideProps) {
   const max = Math.max(1, ...data.hours);
   return (
-    <Shell kicker="Your clock">
+    <Shell kicker="Your clock" icon={ClockIcon}>
       <Item className="mt-3 text-[3.2rem] font-extrabold leading-[0.95] tracking-[-0.035em]" >
         <span style={{ color: C.mint }}>
           <Words text={ins.clock.name} delay={0.2} />
@@ -360,7 +392,7 @@ function MergeRequests({ data }: SlideProps) {
     { label: "Approved", value: t.mrsApproved },
   ];
   return (
-    <Shell kicker="Merge requests" backdrop={<Marquee text="merge · approve · ship ·" opacity={0.09} />}>
+    <Shell kicker="Merge requests" icon={GitMergeIcon} backdrop={<Marquee text="merge · approve · ship ·" opacity={0.09} />}>
       <Headline>Merge, review, repeat.</Headline>
       <div className="mt-auto">
         {rows.map((row, index) => (
@@ -385,7 +417,7 @@ function MergeRequests({ data }: SlideProps) {
 function Conversation({ data }: SlideProps) {
   const t = data.totals;
   return (
-    <Shell kicker="Talking it through" backdrop={<Marquee text="LGTM · nit: · +1 · ship it ·" opacity={0.1} />}>
+    <Shell kicker="Talking it through" icon={ChatIcon} backdrop={<Marquee text="LGTM · nit: · +1 · ship it ·" opacity={0.1} />}>
       <Headline>
         {data.reviewedMrs ? (
           <>
@@ -418,6 +450,7 @@ function CommitVibe({ data }: SlideProps) {
   return (
     <Shell
       kicker="Commit messages"
+      icon={GitCommitIcon}
       backdrop={<Marquee text="fix: feat: chore: refactor: docs:" opacity={0.06} />}
       footer={<div className="label mt-4 opacity-50">From the latest commit of each push</div>}
     >
@@ -476,7 +509,7 @@ function LinesOfCode({ data }: SlideProps) {
   const total = Math.max(1, code.additions + code.deletions);
   const net = code.additions - code.deletions;
   return (
-    <Shell kicker="Lines of code" footer={<div className="label mt-4 opacity-45">From your commits in your most active projects</div>}>
+    <Shell kicker="Lines of code" icon={PlusMinusIcon} footer={<div className="label mt-4 opacity-45">From your commits in your most active projects</div>}>
       <Headline>{`You wrote ${fmt(code.additions)} lines of code.`}</Headline>
       <Item className="mt-2 text-lg opacity-75">
         {net >= 0 ? `And deleted ${fmt(code.deletions)}. Net: +${fmt(net)}.` : `And deleted even more. Net: ${fmt(net)}. Tidy.`}
@@ -559,7 +592,7 @@ function Projects({ data }: SlideProps) {
   const max = Math.max(1, ...data.projects.map((p) => p.contributions));
   const favorite = data.projects[0];
   return (
-    <Shell kicker="Where you lived">
+    <Shell kicker="Where you lived" icon={FolderIcon}>
       <Headline>
         {data.totals.projects} projects. <span style={{ color: C.butter }}>{favorite.name}</span> got most of you.
       </Headline>
@@ -593,7 +626,7 @@ const LANG_COLORS = [C.ink, C.violet, C.pink, C.tangerine, C.cream];
 function Languages({ data }: SlideProps) {
   const top = data.languages[0];
   return (
-    <Shell kicker="Languages" footer={<div className="label mt-4 opacity-50">Weighted by your activity in each project</div>}>
+    <Shell kicker="Languages" icon={CodeIcon} footer={<div className="label mt-4 opacity-50">Weighted by your activity in each project</div>}>
       <Headline>
         Mostly <span className="underline decoration-[0.12em] underline-offset-[0.12em]">{top.name}</span>.
       </Headline>
@@ -646,7 +679,10 @@ function Archetype({ data, ins }: SlideProps) {
       />
       <Confetti count={46} delay={1.3} />
       <Stagger className="relative flex flex-1 flex-col" delay={0.2}>
-        <Item className="label opacity-70">Your {data.year} archetype</Item>
+        <Item className="label flex items-center gap-2 opacity-75">
+          <SparkleIcon className="size-4 shrink-0" aria-hidden />
+          Your {data.year} archetype
+        </Item>
         <Item className="mt-auto text-xl opacity-70">You are</Item>
         <div className="display-tight mt-2 text-[min(4.2rem,17cqw)] font-extrabold">
           <Words text={`The ${ins.clock.name}`} delay={0.7} />

@@ -88,17 +88,3 @@ body {
     transform: translateX(-50%);
   }
 }
-
-.eq-bar {
-  transform-origin: bottom;
-  animation: eq 0.9s ease-in-out infinite alternate;
-}
-
-@keyframes eq {
-  from {
-    transform: scaleY(0.3);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}

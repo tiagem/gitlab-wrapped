@@ -3,6 +3,14 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { insights } from "@/lib/insights";
+import ArrowLeftIcon from "@/components/icons/arrow-left.svg";
+import ArrowRightIcon from "@/components/icons/arrow-right.svg";
+import PauseIcon from "@/components/icons/pause.svg";
+import PlayIcon from "@/components/icons/play.svg";
+import RotateCcwIcon from "@/components/icons/rotate-ccw.svg";
+import SpeakerWaveIcon from "@/components/icons/speaker-wave.svg";
+import SpeakerXIcon from "@/components/icons/speaker-x.svg";
+import XIcon from "@/components/icons/x.svg";
 import { music } from "@/lib/music";
 import type { Wrapped } from "@/lib/types";
 import { EASE_OUT } from "./motion-bits";
@@ -171,27 +179,11 @@ export function Story({ data, avatarSrc, onExit }: { data: Wrapped; avatarSrc: s
             </div>
             <div className="flex items-center gap-1">
               <IconButton label={musicOn ? "Turn music off" : "Turn music on"} onClick={() => music.toggle()}>
-                {[5, 10, 15, 20].map((x, i) => (
-                  <rect
-                    key={x}
-                    x={x - 1.25}
-                    y={musicOn ? 6 : 10.5}
-                    width="2.5"
-                    height={musicOn ? 12 : 3}
-                    rx="1.25"
-                    fill="currentColor"
-                    className={musicOn ? "eq-bar" : undefined}
-                    style={musicOn ? { animationDelay: `${i * -0.23}s`, transformBox: "fill-box" } : undefined}
-                  />
-                ))}
+                {musicOn ? <SpeakerWaveIcon className="size-5" aria-hidden /> : <SpeakerXIcon className="size-5" aria-hidden />}
               </IconButton>
               {slide.duration ? (
                 <IconButton label={paused ? "Play" : "Pause"} onClick={() => setPaused((p) => !p)}>
-                  {paused ? (
-                    <path d="M7 5v14l12-7z" fill="currentColor" />
-                  ) : (
-                    <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
-                  )}
+                  {paused ? <PlayIcon className="size-5" aria-hidden /> : <PauseIcon className="size-5" aria-hidden />}
                 </IconButton>
               ) : (
                 <IconButton
@@ -203,11 +195,11 @@ export function Story({ data, avatarSrc, onExit }: { data: Wrapped; avatarSrc: s
                     setPaused(false);
                   }}
                 >
-                  <path d="M12 5a7 7 0 1 1-6.6 4.7M5 4v5h5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <RotateCcwIcon className="size-5" aria-hidden />
                 </IconButton>
               )}
               <IconButton label="Close" onClick={onExit}>
-                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                <XIcon className="size-5" aria-hidden />
               </IconButton>
             </div>
           </div>
@@ -256,16 +248,7 @@ function NavButton({ direction, disabled, onClick }: { direction: 1 | -1; disabl
       aria-label={direction === 1 ? "Next slide" : "Previous slide"}
       className="hidden h-11 w-11 place-items-center rounded-full border border-cream/20 text-cream/80 transition-[opacity,transform,background-color] hover:bg-cream/10 active:scale-95 disabled:opacity-25 md:grid"
     >
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-        <path
-          d={direction === 1 ? "M5 12h14m-6-6 6 6-6 6" : "M19 12H5m6-6-6 6 6 6"}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      {direction === 1 ? <ArrowRightIcon className="size-5" aria-hidden /> : <ArrowLeftIcon className="size-5" aria-hidden />}
     </button>
   );
 }
@@ -278,9 +261,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
       onClick={onClick}
       className="grid h-9 w-9 place-items-center rounded-full transition-[background-color,transform] hover:bg-current/10 active:scale-90"
     >
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-        {children}
-      </svg>
+      {children}
     </button>
   );
 }

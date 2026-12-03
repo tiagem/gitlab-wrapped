@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      "*.svg": {
+        loaders: [{ loader: "@svgr/webpack", options: { dimensions: false, svgo: false } }],
+        as: "*.js",
+      },
     },
   },
 };
