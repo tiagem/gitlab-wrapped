@@ -60,6 +60,12 @@ export type Wrapped = {
   favoriteWord: { word: string; count: number } | null;
   mergeTime: { medianHours: number; fastestMinutes: number; sample: number } | null;
   reviewedMrs: number | null;
+  code: {
+    additions: number;
+    deletions: number;
+    commits: number;
+    biggest: { title: string; additions: number; deletions: number; project: string } | null;
+  } | null;
   truncated: boolean;
 };
 

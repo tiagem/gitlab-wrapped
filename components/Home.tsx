@@ -286,25 +286,23 @@ function Landing({
             <button type="button" onClick={() => onSubmit("demo")} className="label text-cream/60 transition-colors hover:text-cream">
               No GitLab handy? Play the sample story
             </button>
+            <p className="label mt-3 text-cream/35">Tap to skip · hold to pause · space to stop</p>
           </Item>
         </Stagger>
 
         <Preview />
       </div>
 
-      <footer className="label flex flex-wrap justify-between gap-2 text-cream/40">
-        <span>
-          Data comes straight from the GitLab API. Nothing is stored.{" "}
-          <a
-            href="https://github.com/tiagem/gitlab-wrapped"
-            target="_blank"
-            rel="noreferrer"
-            className="text-cream/70 underline underline-offset-4 transition-colors hover:text-cream"
-          >
-            The code is public on GitHub ↗
-          </a>
-        </span>
-        <span>Tap to skip · hold to pause · space to stop</span>
+      <footer className="label flex flex-col gap-3 border-t border-cream/10 pt-5 leading-relaxed text-cream/45 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
+        <span>Data comes straight from the GitLab API. Nothing is stored.</span>
+        <a
+          href="https://github.com/tiagem/gitlab-wrapped"
+          target="_blank"
+          rel="noreferrer"
+          className="w-fit text-cream/75 underline underline-offset-4 transition-colors hover:text-cream"
+        >
+          The code is public on GitHub ↗
+        </a>
       </footer>
     </motion.div>
   );

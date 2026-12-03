@@ -39,6 +39,7 @@ type GitLabMergeRequest = {
 const PER_PAGE = 100;
 const MAX_EVENT_PAGES = 150;
 const PAGE_BATCH = 4;
+const CODE_BUDGET_MS = 12_000;
 const IGNORED_ACTIONS = new Set(["joined", "left", "deleted", "destroyed", "expired"]);
 const COMMIT_TYPES = ["feat", "fix", "chore", "refactor", "docs", "style", "test", "perf", "ci", "build", "revert"];
 const STOP_WORDS = new Set(
@@ -175,7 +176,15 @@ export async function buildWrapped(options: Options): Promise<Wrapped> {
     return { id, stat, details, languages };
   });
 
-  report("Reading your languages", 0.9);
+  report("Counting lines of code", 0.82);
+  const code = await fetchCodeStats(
+    api,
+    projectDetails.filter(({ stat }) => stat.commits > 0).slice(0, 6).map(({ id, details }) => ({ id, name: String(details?.name ?? `#${id}`) })),
+    user,
+    year,
+  ).catch(() => null);
+
+  report("Reading your languages", 0.94);
   const projects: ProjectStat[] = projectDetails.slice(0, 5).map(({ id, stat, details }) => ({
     id,
     name: String(details?.name ?? `Project #${id}`),
@@ -235,6 +244,7 @@ export async function buildWrapped(options: Options): Promise<Wrapped> {
     favoriteWord: topWord && topWord[1] >= 3 ? { word: topWord[0], count: topWord[1] } : null,
     mergeTime,
     reviewedMrs,
+    code,
     truncated,
   };
 }
@@ -325,6 +335,65 @@ async function fetchReviewedCount(api: Client, userId: number, year: number) {
   const total = headers.get("x-total");
   if (total) return Number(total);
   return data.length ? null : 0;
+}
+
+type GitLabCommit = {
+  id: string;
+  title: string;
+  author_name: string;
+  author_email: string;
+  parent_ids: string[];
+  stats?: { additions: number; deletions: number };
+};
+
+async function fetchCodeStats(api: Client, projects: { id: number; name: string }[], user: WrappedUser, year: number) {
+  if (projects.length === 0) return null;
+  let identities = [user.name];
+  let emails: Set<string> | null = null;
+  const me = await api.get<{ id: number }>("/user").then((r) => r.data).catch(() => null);
+  if (me?.id === user.id) {
+    const list = await api.get<{ email: string }[]>("/user/emails").then((r) => r.data).catch(() => []);
+    const self = await api.get<{ email?: string; commit_email?: string }>("/user").then((r) => r.data).catch(() => null);
+    emails = new Set(
+      [...list.map((e) => e.email), self?.email, self?.commit_email].filter(Boolean).map((e) => String(e).toLowerCase()),
+    );
+    if (emails.size) identities = [...emails];
+  }
+
+  const seen = new Set<string>();
+  let additions = 0;
+  let deletions = 0;
+  let commits = 0;
+  let biggest: { title: string; additions: number; deletions: number; project: string } | null = null;
+  const since = `${year}-01-01T00:00:00Z`;
+  const until = `${year + 1}-01-01T00:00:00Z`;
+
+  const deadline = Date.now() + CODE_BUDGET_MS;
+  const jobs = projects.flatMap((project) => identities.map((identity) => ({ project, identity })));
+  await mapLimit(jobs, 6, async ({ project, identity }) => {
+    for (let page = 1; page <= 5 && Date.now() < deadline; page++) {
+      const { data } = await api.get<GitLabCommit[]>(
+        `/projects/${project.id}/repository/commits?with_stats=true&author=${encodeURIComponent(identity)}&since=${since}&until=${until}&per_page=${PER_PAGE}&page=${page}`,
+      );
+      for (const commit of data) {
+        if (seen.has(commit.id) || commit.parent_ids.length > 1 || !commit.stats) continue;
+        const matches = emails
+          ? emails.has(commit.author_email.toLowerCase()) || commit.author_name === user.name
+          : commit.author_name.toLowerCase() === user.name.toLowerCase();
+        if (!matches) continue;
+        seen.add(commit.id);
+        commits += 1;
+        additions += commit.stats.additions;
+        deletions += commit.stats.deletions;
+        const size = commit.stats.additions + commit.stats.deletions;
+        if (!biggest || size > biggest.additions + biggest.deletions) {
+          biggest = { title: commit.title, additions: commit.stats.additions, deletions: commit.stats.deletions, project: project.name };
+        }
+      }
+      if (data.length < PER_PAGE) break;
+    }
+  });
+  return commits ? { additions, deletions, commits, biggest } : null;
 }
 
 function tallyCommitTitle(title: string | null | undefined, types: Map<string, number>, words: Map<string, number>) {

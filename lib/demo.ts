@@ -105,6 +105,12 @@ export function demoWrapped(year: number, username = "demo"): Wrapped {
     favoriteWord: { word: "checkout", count: 57 },
     mergeTime: { medianHours: 5.6, fastestMinutes: 3.2, sample: 79 },
     reviewedMrs: 104,
+    code: {
+      additions: 48213,
+      deletions: 31907,
+      commits: 588,
+      biggest: { title: "feat: move checkout to the new payment provider", additions: 2412, deletions: 1870, project: "checkout-api" },
+    },
     truncated: false,
   };
 }

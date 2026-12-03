@@ -67,6 +67,7 @@ export function Summary({ data, ins }: SlideProps) {
     ["MRs merged", fmt(t.mrsMerged)],
     ["Approvals", fmt(t.mrsApproved)],
     ["Comments", fmt(t.comments)],
+    ...(data.code ? ([["Lines + / −", `+${fmt(data.code.additions)} −${fmt(data.code.deletions)}`]] as [string, string][]) : []),
     ["Active days", fmt(data.activeDays)],
     ["Longest streak", `${data.longestStreak.length} d`],
   ];

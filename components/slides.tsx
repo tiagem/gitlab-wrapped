@@ -459,6 +459,102 @@ function CommitVibe({ data }: SlideProps) {
   );
 }
 
+const DIFF_ROWS = [
+  { kind: "ctx", width: 62, indent: 0 },
+  { kind: "del", width: 48, indent: 1 },
+  { kind: "del", width: 71, indent: 1 },
+  { kind: "add", width: 55, indent: 1 },
+  { kind: "add", width: 80, indent: 2 },
+  { kind: "add", width: 38, indent: 2 },
+  { kind: "ctx", width: 44, indent: 1 },
+  { kind: "add", width: 66, indent: 1 },
+  { kind: "ctx", width: 22, indent: 0 },
+] as const;
+
+function LinesOfCode({ data }: SlideProps) {
+  const code = data.code!;
+  const total = Math.max(1, code.additions + code.deletions);
+  const net = code.additions - code.deletions;
+  return (
+    <Shell kicker="Lines of code" footer={<div className="label mt-4 opacity-45">From your commits in your most active projects</div>}>
+      <Headline>{`You wrote ${fmt(code.additions)} lines of code.`}</Headline>
+      <Item className="mt-2 text-lg opacity-75">
+        {net >= 0 ? `And deleted ${fmt(code.deletions)}. Net: +${fmt(net)}.` : `And deleted even more. Net: ${fmt(net)}. Tidy.`}
+      </Item>
+
+      <div className="my-auto overflow-hidden rounded-2xl bg-cream/[0.04] py-2 font-mono text-[0.7rem] ring-1 ring-cream/10">
+        {DIFF_ROWS.map((row, index) => (
+          <motion.div
+            key={index}
+            className="flex items-center gap-2 py-[3px] pr-3"
+            style={{ background: row.kind === "add" ? "rgba(47,216,160,0.13)" : row.kind === "del" ? "rgba(255,79,123,0.13)" : "transparent" }}
+            initial={{ opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.5 + index * 0.09, duration: 0.4, ease: EASE_OUT }}
+          >
+            <span className="w-7 text-right opacity-35 tabular">{index + 41}</span>
+            <span className="w-2" style={{ color: row.kind === "add" ? C.mint : row.kind === "del" ? C.pink : "transparent" }}>
+              {row.kind === "add" ? "+" : row.kind === "del" ? "−" : " "}
+            </span>
+            <motion.span
+              className="h-[7px] origin-left rounded-full"
+              style={{
+                width: `${row.width}%`,
+                marginLeft: row.indent * 12,
+                background: row.kind === "add" ? C.mint : row.kind === "del" ? C.pink : "rgba(255,244,230,0.3)",
+                opacity: row.kind === "ctx" ? 1 : 0.85,
+              }}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ delay: 0.6 + index * 0.09, duration: 0.5, ease: EASE_OUT }}
+            />
+          </motion.div>
+        ))}
+      </div>
+
+      <Item className="grid grid-cols-2 gap-3">
+        <div>
+          <div className="display-tight text-[min(3.4rem,14cqw)] font-extrabold" style={{ color: C.mint }}>
+            +<CountUp value={code.additions} delay={1.2} />
+          </div>
+          <div className="label mt-1 opacity-70">Added</div>
+        </div>
+        <div className="text-right">
+          <div className="display-tight text-[min(3.4rem,14cqw)] font-extrabold" style={{ color: C.pink }}>
+            −<CountUp value={code.deletions} delay={1.35} />
+          </div>
+          <div className="label mt-1 opacity-70">Deleted</div>
+        </div>
+      </Item>
+      <Item className="mt-3 flex h-2 overflow-hidden rounded-full">
+        <motion.div
+          className="h-full origin-left"
+          style={{ width: `${(code.additions / total) * 100}%`, background: C.mint }}
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ delay: 1.4, duration: 0.9, ease: EASE_OUT }}
+        />
+        <motion.div
+          className="h-full origin-right"
+          style={{ width: `${(code.deletions / total) * 100}%`, background: C.pink }}
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ delay: 1.4, duration: 0.9, ease: EASE_OUT }}
+        />
+      </Item>
+      {code.biggest ? (
+        <Item className="mt-5 border-t border-current/15 pt-4 text-[0.98rem] leading-snug">
+          Biggest commit: <b className="break-words">&ldquo;{code.biggest.title}&rdquo;</b>{" "}
+          <span className="font-mono text-sm">
+            <span style={{ color: C.mint }}>+{fmt(code.biggest.additions)}</span>{" "}
+            <span style={{ color: C.pink }}>−{fmt(code.biggest.deletions)}</span>
+          </span>
+        </Item>
+      ) : null}
+    </Shell>
+  );
+}
+
 function Projects({ data }: SlideProps) {
   const max = Math.max(1, ...data.projects.map((p) => p.contributions));
   const favorite = data.projects[0];
@@ -591,6 +687,13 @@ export function buildSlides(data: Wrapped, Summary: ComponentType<SlideProps>): 
       Component: Conversation,
     },
     data.commitTypes.length > 0 && { key: "commits", theme: { bg: C.cream, fg: C.ink, accent: C.violet }, energy: 3, duration: 8000, Component: CommitVibe },
+    data.code !== null && data.code.commits > 0 && {
+      key: "code",
+      theme: { bg: "#0d0a14", fg: C.cream, accent: C.mint },
+      energy: 3,
+      duration: 9000,
+      Component: LinesOfCode,
+    },
     data.projects.length > 0 && { key: "projects", theme: { bg: C.plum, fg: C.cream, accent: C.butter }, energy: 3, duration: 8500, Component: Projects },
     data.languages.length > 0 && { key: "languages", theme: { bg: C.lilac, fg: C.ink, accent: C.violet }, energy: 3, duration: 7500, Component: Languages },
     t.contributions > 0 && { key: "archetype", theme: { bg: C.ink, fg: C.cream, accent: C.tangerine }, energy: 3, duration: 7000, Component: Archetype },
