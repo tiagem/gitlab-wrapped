@@ -1,6 +1,8 @@
-# GitLab Wrapped
+# Merged
 
-Your year on GitLab, replayed as a story: contributions, streaks, busiest month, your clock, merge requests, reviews, commit messages, projects and languages. It ends with a card you can save and share. Each story has its own generated soundtrack (Web Audio, no audio files).
+**Live:** https://gitlab-wrapped.vercel.app
+
+Your year on GitLab, played back as a story: contributions, streaks, busiest month, your clock, merge requests, reviews, commit messages, projects and languages. It ends with a printed "year receipt" you can save and share. Each story has its own generated soundtrack (Web Audio, no audio files).
 
 Built with Next.js, Motion and the GitLab REST API (`/users/:id/events`, `/merge_requests`, `/projects/:id/languages`).
 
@@ -14,11 +16,12 @@ Set these environment variables on the deployment, then redeploy:
 | --- | --- | --- |
 | `GITLAB_URL` | `https://gitlab.yourcompany.com` | Your GitLab instance. Must be reachable from the server. |
 | `GITLAB_TOKEN` | `glpat-…` | A token with the `read_api` scope. Use an account that can see the projects your team works on, ideally a bot user. |
+| `ACCESS_CODE` | `tanuki-2026` | Optional. When set, people type this team code once before they can look anyone up. |
 | `TIME_ZONE` | `Europe/Lisbon` | Optional fallback. The browser sends its own time zone. |
 
 Everyone then only types their username, and links like `/?u=jane` open their story directly.
 
-Anyone who can open the site can look up any username the token can see, including the names of private projects. Keep the deployment private (for example with Vercel's deployment protection) if that matters for your team.
+Without `ACCESS_CODE`, anyone who can open the site can look up any username the token can see, including the names of private projects. Set a team code if that matters for your team.
 
 ### Personal mode
 
