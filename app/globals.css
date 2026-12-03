@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-ink: #110d1a;
+  --color-night: #1d1630;
+  --color-cream: #fff4e6;
+  --color-tangerine: #ff6a2b;
+  --color-violet: #6b4eff;
+  --color-plum: #2a1b5e;
+  --color-lilac: #cbb8ff;
+  --color-butter: #ffd84d;
+  --color-mint: #2fd8a0;
+  --color-pink: #ff4f7b;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-display);
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.display-tight {
+  font-variation-settings: "wdth" 85;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.story-frame {
+  container-type: inline-size;
+  width: 100vw;
+  height: 100dvh;
+}
+
+@media (min-width: 640px) {
+  .story-frame {
+    height: min(100dvh - 48px, 880px);
+    width: auto;
+    aspect-ratio: 9 / 16.5;
+    border-radius: 28px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 40px 120px -20px rgb(0 0 0 / 0.7);
+  }
+}
+
+.marquee-row {
+  animation-name: marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes eq {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
