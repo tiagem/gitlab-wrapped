@@ -2,6 +2,13 @@
   "name": "gitlab-wrapped",
   "version": "0.1.0",
   "private": true,
+  "description": "Your year on GitLab, played back as a story.",
+  "license": "MIT",
+  "author": "Tiago Miguel",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tiagem/gitlab-wrapped.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -25,5 +32,8 @@
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }
