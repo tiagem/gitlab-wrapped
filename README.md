@@ -1,72 +1,93 @@
-<div align="center">
+<h1 align="center">
+  <img src="docs/logo.svg" alt="Merged logo" width="56" valign="middle" /> Merged
+</h1>
 
-# Merged.
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT-ff6a2b?style=flat" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/Next.js-16-110d1a?style=flat&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/GitLab-gitlab.com%20%26%20self--managed-6b4eff?style=flat&logo=gitlab&logoColor=white" alt="Works with gitlab.com and self-managed GitLab" />
+</p>
 
-**Your year on GitLab, played back as a story.**
+<h2 align="center">Your year on GitLab, played back as a story.</h2>
 
-Contributions, streaks, your busiest hours, merge requests, reviews, lines of code and the languages you shipped in, told in a dozen full-screen slides with a generated soundtrack. It ends with a printed year receipt you can save and share.
+<p align="center">
+  Every push, review and late-night merge request, told in a dozen full-screen slides with its own soundtrack. At the end you get a receipt to post in the team chat.
+</p>
 
-[![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![GitLab API](https://img.shields.io/badge/GitLab-REST%20API%20v4-fc6d26?logo=gitlab&logoColor=white)](https://docs.gitlab.com/api/rest/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-2fd8a0.svg)](LICENSE)
+<h3 align="center"><a href="#get-started"><ins>Get started</ins></a> &nbsp;·&nbsp; <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ftiagem%2Fgitlab-wrapped"><ins>Deploy your own →</ins></a></h3>
 
-<img src="docs/screenshots/home.png" width="240" alt="Landing page with a username field and a Play my year button" />
-<img src="docs/screenshots/slide-big.png" width="240" alt="Slide showing 1,014 contributions in 2026" />
-<img src="docs/screenshots/slide-receipt.png" width="240" alt="Year receipt summarizing the year's numbers" />
-
-</div>
-
-## Contents
-
-- [Features](#features)
-- [The story](#the-story)
-- [Quick start](#quick-start)
-- [Personal mode and team mode](#personal-mode-and-team-mode)
-- [Deploying](#deploying)
-- [What the numbers mean](#what-the-numbers-mean)
-- [Privacy](#privacy)
-- [Project structure](#project-structure)
-- [License](#license)
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="Five slides from a Merged story: total contributions, activity by hour, the year receipt, lines of code and the year archetype" width="960" />
+</p>
 
 ## Features
 
-- **Story-style slides** with segmented progress bars, tap or arrow-key navigation, and hold or space to pause.
-- **Native-feeling gestures on phones:** swipe between slides with the finger tracked 1:1, and drag down to close.
-- **Generated soundtrack** built with the Web Audio API. There are no audio files, and the music picks up energy as the story builds.
-- **Lines of code** added and deleted across your most active projects, plus your biggest commit.
-- **A year archetype** based on when and how you work, such as *The Daylight Reviewer* or *The Night Owl Shipper*.
-- **A printed year receipt** in four paper colors, saved as a PNG or shared through the phone's share sheet.
-- **Works with any GitLab:** gitlab.com or a self-managed instance, including ones behind a VPN.
-- **A demo story:** type `demo` as the username to see it with sample data, no token needed.
-- **A custom icon set** drawn for the project ([`icons.yaml`](icons.yaml)).
+<table>
+<tr>
+<td width="55%" valign="middle">
 
-## The story
+### A story, not a dashboard
 
-| Big number | Consistency | Your clock | Lines of code | Archetype |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/slide-big.png" width="150" alt="Total contributions" /> | <img src="docs/screenshots/slide-calendar.png" width="150" alt="Active days and longest streak" /> | <img src="docs/screenshots/slide-rhythm.png" width="150" alt="Activity by hour and weekday" /> | <img src="docs/screenshots/slide-code.png" width="150" alt="Lines added and deleted" /> | <img src="docs/screenshots/slide-archetype.png" width="150" alt="Year archetype" /> |
+Tap or swipe through full-screen slides with progress bars, hold to pause, and drag down to close. A soundtrack generated in the browser builds up as the story goes.
 
-The full story, in order:
+</td>
+<td width="45%" align="center">
+  <img src="docs/screenshots/story.gif" alt="The demo story playing from the intro through each slide to the receipt" width="260" />
+</td>
+</tr>
+<tr>
+<td width="55%" valign="middle">
 
-1. **Intro:** your avatar, your handle and the year.
-2. **The big number:** total contributions, commits, pushes and projects.
-3. **Consistency:** a year of activity as a dot calendar, your longest streak and your biggest day.
-4. **Month by month:** every month of the year, with your best one called out.
-5. **Your clock:** activity by hour and by weekday.
-6. **Merge requests:** opened, merged and approved, how long they waited to merge, and how many you reviewed.
-7. **Talking it through:** comments on merge requests and issues, and issues opened and closed.
-8. **Commit messages:** commit types (`feat`, `fix`, `chore`…) and your favorite word.
-9. **Lines of code:** added, deleted, the net change and your biggest commit.
-10. **Where you lived:** the projects you spent the year in.
-11. **Languages:** what you wrote it in.
-12. **Archetype:** your year, summed up as a persona and a level.
-13. **Receipt:** everything on one shareable slip.
+### Your clock
 
-## Quick start
+When you actually work: activity by hour and weekday, your busiest month and your longest streak.
 
-You need Node.js 20.9 or newer.
+</td>
+<td width="45%" align="center">
+  <img src="docs/screenshots/slide-rhythm.png" alt="A bar chart of activity by hour, peaking at 11:00, with Wednesday highlighted" width="260" />
+</td>
+</tr>
+<tr>
+<td width="55%" valign="middle">
+
+### Lines of code
+
+Lines added and deleted across your most active projects, and the single commit that changed the most.
+
+</td>
+<td width="45%" align="center">
+  <img src="docs/screenshots/slide-code.png" alt="48,213 lines added and 31,907 deleted, with the biggest commit" width="260" />
+</td>
+</tr>
+<tr>
+<td width="55%" valign="middle">
+
+### Your archetype
+
+Your year summed up as a persona, such as *The Daylight Reviewer* or *The Night Owl Shipper*, with a level from *Warming up* to *Legend*.
+
+</td>
+<td width="45%" align="center">
+  <img src="docs/screenshots/slide-archetype.png" alt="The archetype slide reading You are The Daylight Reviewer, level Powerhouse" width="260" />
+</td>
+</tr>
+<tr>
+<td width="55%" valign="middle">
+
+### A receipt to share
+
+Everything on one printed slip, in four paper colors. Save it as an image or send it through the phone's share sheet.
+
+</td>
+<td width="45%" align="center">
+  <img src="docs/screenshots/slide-receipt.png" alt="A printed year receipt listing contributions, commits, merge requests and lines of code" width="260" />
+</td>
+</tr>
+</table>
+
+**Also in the box:** merge request stats and median merge time, reviews and comments, commit types and your favorite word, top projects and languages, and a `demo` username to try it without a token.
+
+## Get started
 
 ```bash
 git clone https://github.com/tiagem/gitlab-wrapped.git
@@ -75,107 +96,41 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000, then do one of these:
+Open http://localhost:3000 and type `demo` to see the sample story. For your own year, enter your username, your GitLab URL and a [personal access token](https://docs.gitlab.com/user/profile/personal_access_tokens/) with the `read_api` scope.
 
-- Type `demo` and press **Play my year** to see the sample story.
-- Enter your username, your GitLab URL and a [personal access token](https://docs.gitlab.com/user/profile/personal_access_tokens/) with the `read_api` scope.
+The token stays in your browser, which talks to GitLab directly. Nothing is stored and nothing goes through the server, so it also works with GitLab instances behind a VPN.
 
-| Script | What it does |
+<details>
+<summary><b>Team mode:</b> look people up by username only</summary>
+
+<br />
+
+Set these on the server, and people only need to type a username. Links like `/?u=jane` open someone's story directly.
+
+| Variable | Notes |
 | --- | --- |
-| `npm run dev` | Starts the dev server with Turbopack. |
-| `npm run build` | Builds for production. |
-| `npm start` | Serves the production build. |
-| `npm run lint` | Runs ESLint. |
+| `GITLAB_URL` | Your GitLab instance, such as `https://gitlab.example.com`. |
+| `GITLAB_TOKEN` | A `read_api` token from a bot or service account, not a personal one. |
+| `ACCESS_CODE` | Optional team code people type once before they can look anyone up. |
+| `TIME_ZONE` | Optional fallback, such as `Europe/Lisbon`. Browsers send their own. |
 
-## Personal mode and team mode
+Without `ACCESS_CODE`, anyone who can open the site can look up anyone the token can see, including private project names.
 
-### Personal mode (default)
+</details>
 
-With no server configuration, each person enters their GitLab URL and their own `read_api` token. The browser calls the GitLab API directly, and the token is kept in that browser's `localStorage`. Nothing passes through the server. This also means it works with GitLab instances that are only reachable on a VPN.
+<details>
+<summary><b>How the numbers are counted</b></summary>
 
-### Team mode
+<br />
 
-Set these environment variables on the server so people only need to type a username. Links such as `/?u=jane` then open someone's story directly.
-
-| Variable | Example | Notes |
-| --- | --- | --- |
-| `GITLAB_URL` | `https://gitlab.example.com` | Your GitLab instance. The server must be able to reach it. |
-| `GITLAB_TOKEN` | `glpat-…` | A `read_api` token from a bot or service account that can see your team's projects. Don't use a personal token. |
-| `ACCESS_CODE` | `tanuki-2026` | Optional. When set, people type this team code once before they can look anyone up. |
-| `TIME_ZONE` | `Europe/Lisbon` | Optional fallback. The browser normally sends its own time zone. |
-
-> [!WARNING]
-> Without `ACCESS_CODE`, anyone who can open the site can look up any username the token can see, including the names of private projects. Set a team code, or keep the deployment private.
-
-For local development, put the variables in `.env.local`. It's ignored by git.
-
-```bash
-GITLAB_URL=https://gitlab.example.com
-GITLAB_TOKEN=glpat-...
-ACCESS_CODE=tanuki-2026
-```
-
-## Deploying
-
-Merged is a standard Next.js app, so it runs anywhere Next.js does.
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ftiagem%2Fgitlab-wrapped)
-
-Deployed with no environment variables, it runs in personal mode and the server never sees a token. Add the [team mode variables](#team-mode) only if you want username-only lookups.
-
-To host it yourself:
-
-```bash
-npm run build
-npm start
-```
-
-## What the numbers mean
-
-- **Contributions** count the events GitLab records for you in the year: pushes, merge request and issue activity, approvals and comments.
+- **Contributions** are the events GitLab records for you in the year: pushes, merge request and issue activity, approvals and comments.
 - **Commits** add up `commit_count` from your push events.
-- **Commit messages** use the latest commit title of each push, which is what the events API exposes.
-- **Lines of code** come from commits you authored on the default branch of your six most active projects. Merge commits are skipped, and the scan stops after about 12 seconds so the story never waits too long.
+- **Lines of code** come from commits you authored on the default branch of your six most active projects, without merge commits.
 - **Languages** combine each project's language breakdown, weighted by how active you were in it.
-- **Merge time** is the median time from opening a merge request to merging it.
-- Everything is limited to the projects the token can see. GitLab keeps events for three years.
+- Only projects the token can see are counted, and GitLab keeps events for three years.
 
-The data comes from these GitLab REST API v4 endpoints: `/users`, `/users/:id/events`, `/merge_requests`, `/projects/:id`, `/projects/:id/languages` and `/projects/:id/repository/commits`.
-
-## Privacy
-
-- Nothing is stored. Every story is computed on the fly from the GitLab API.
-- In personal mode, the token stays in your browser and goes only to your GitLab instance.
-- In team mode, results are cached in memory for 15 minutes to spare the API, and are never written anywhere.
-- Avatars go through a small proxy, limited to known avatar hosts, so the receipt can be exported as an image.
-
-## Project structure
-
-```text
-app/
-  page.tsx            Landing page and story entry point
-  api/wrapped/        Team mode: streams progress and the result as NDJSON
-  api/avatar/         Avatar proxy, limited to an allowlist of hosts
-components/
-  Home.tsx            Landing page, token and team code fields
-  Story.tsx           Story player: progress bars, gestures, transitions
-  slides.tsx          The individual slides
-  Summary.tsx         Year receipt, image export and share link
-  fx.tsx              Text effects, marquee and confetti
-  icons/              Custom SVG icon set (sources in icons/source)
-lib/
-  gitlab.ts           GitLab API client and year aggregation
-  insights.ts         Personas, levels and formatting
-  music.ts            Generated Web Audio soundtrack
-  demo.ts             Sample data for the demo story
-  client.ts           Browser-side loading for personal and team mode
-icons.yaml            Design rules for the icon set
-```
-
-Built with [Next.js](https://nextjs.org), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [Motion](https://motion.dev) and [html-to-image](https://github.com/bubkoo/html-to-image).
+</details>
 
 ## License
 
-[MIT](LICENSE) © 2026 Tiago Miguel
-
-Merged is an independent project. It isn't affiliated with or endorsed by GitLab Inc. GitLab is a trademark of GitLab Inc.
+[MIT](LICENSE). Merged is an independent project, not affiliated with GitLab Inc.
