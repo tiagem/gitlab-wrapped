@@ -32,7 +32,7 @@ Tap or swipe through full-screen slides with progress bars, hold to pause, and d
 
 </td>
 <td width="45%" align="center">
-  <img src="docs/screenshots/story.gif" alt="The demo story playing from the intro through each slide to the receipt" width="260" />
+  <img src="docs/screenshots/story.gif" alt="The demo story playing from the intro through each slide to the receipt" width="210" />
 </td>
 </tr>
 <tr>
@@ -44,7 +44,7 @@ When you actually work: activity by hour and weekday, your busiest month and you
 
 </td>
 <td width="45%" align="center">
-  <img src="docs/screenshots/slide-rhythm.png" alt="A bar chart of activity by hour, peaking at 11:00, with Wednesday highlighted" width="260" />
+  <img src="docs/screenshots/slide-rhythm.png" alt="A bar chart of activity by hour, peaking at 11:00, with Wednesday highlighted" width="210" />
 </td>
 </tr>
 <tr>
@@ -56,7 +56,7 @@ Lines added and deleted across your most active projects, and the single commit 
 
 </td>
 <td width="45%" align="center">
-  <img src="docs/screenshots/slide-code.png" alt="48,213 lines added and 31,907 deleted, with the biggest commit" width="260" />
+  <img src="docs/screenshots/slide-code.png" alt="48,213 lines added and 31,907 deleted, with the biggest commit" width="210" />
 </td>
 </tr>
 <tr>
@@ -68,7 +68,7 @@ Your year summed up as a persona, such as *The Daylight Reviewer* or *The Night 
 
 </td>
 <td width="45%" align="center">
-  <img src="docs/screenshots/slide-archetype.png" alt="The archetype slide reading You are The Daylight Reviewer, level Powerhouse" width="260" />
+  <img src="docs/screenshots/slide-archetype.png" alt="The archetype slide reading You are The Daylight Reviewer, level Powerhouse" width="210" />
 </td>
 </tr>
 <tr>
@@ -80,7 +80,7 @@ Everything on one printed slip, in four paper colors. Save it as an image or sen
 
 </td>
 <td width="45%" align="center">
-  <img src="docs/screenshots/slide-receipt.png" alt="A printed year receipt listing contributions, commits, merge requests and lines of code" width="260" />
+  <img src="docs/screenshots/slide-receipt.png" alt="A printed year receipt listing contributions, commits, merge requests and lines of code" width="210" />
 </td>
 </tr>
 </table>
